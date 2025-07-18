@@ -11,6 +11,7 @@ import AgencyDashboard from "./pages/AgencyDashboard";
 import SubmitCase from "./pages/SubmitCase";
 import CaseDetails from "./pages/CaseDetails";
 import Profile from "./pages/Profile";
+import MessagesPage from "./pages/MessagesPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -30,6 +31,7 @@ const App = () => (
           <Route path="/submit-case" element={<SubmitCase />} />
           <Route path="/case/:id" element={<CaseDetails />} />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/messages" element={<MessagesPage />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

@@ -4,9 +4,66 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Globe, Mail, Lock, ArrowLeft } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 
 const SignIn = () => {
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const [formData, setFormData] = useState({
+    email: '',
+    password: '',
+    userType: ''
+  });
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFormData(prev => ({
+      ...prev,
+      [e.target.name]: e.target.value
+    }));
+  };
+
+  const handleSignIn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+
+    // Mock authentication logic
+    if (formData.email && formData.password) {
+      // Simulate API call
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      // Determine user type based on email (mock logic)
+      const userType = formData.email.includes('agency') || formData.email.includes('agent') ? 'agency' : 'immigrant';
+      
+      // Store user session (in real app, you'd use proper authentication)
+      localStorage.setItem('userType', userType);
+      localStorage.setItem('userEmail', formData.email);
+      localStorage.setItem('isAuthenticated', 'true');
+      
+      toast({
+        title: "Welcome back!",
+        description: `Successfully signed in as ${userType}.`,
+      });
+
+      // Navigate to appropriate dashboard
+      if (userType === 'agency') {
+        navigate('/agency-dashboard');
+      } else {
+        navigate('/immigrant-dashboard');
+      }
+    } else {
+      toast({
+        title: "Error",
+        description: "Please fill in all fields.",
+        variant: "destructive",
+      });
+    }
+    
+    setIsLoading(false);
+  };
+
   return (
     <div className="min-h-screen bg-gradient-hero flex items-center justify-center p-4">
       <div className="w-full max-w-md">
@@ -33,16 +90,20 @@ const SignIn = () => {
             </p>
           </CardHeader>
           <CardContent className="space-y-6">
-            <form className="space-y-4">
+            <form onSubmit={handleSignIn} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                   <Input 
-                    id="email" 
+                    id="email"
+                    name="email"
                     type="email" 
                     placeholder="Enter your email"
                     className="pl-10"
+                    value={formData.email}
+                    onChange={handleInputChange}
+                    required
                   />
                 </div>
               </div>
@@ -51,10 +112,14 @@ const SignIn = () => {
                 <div className="relative">
                   <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                   <Input 
-                    id="password" 
+                    id="password"
+                    name="password"
                     type="password" 
                     placeholder="Enter your password"
                     className="pl-10"
+                    value={formData.password}
+                    onChange={handleInputChange}
+                    required
                   />
                 </div>
               </div>
@@ -67,10 +132,23 @@ const SignIn = () => {
                   Forgot password?
                 </Link>
               </div>
-              <Button className="w-full" variant="hero" size="lg">
-                Sign In
+              <Button 
+                type="submit" 
+                className="w-full" 
+                variant="hero" 
+                size="lg"
+                disabled={isLoading}
+              >
+                {isLoading ? "Signing In..." : "Sign In"}
               </Button>
             </form>
+
+            <div className="bg-accent/20 rounded-lg p-4 text-sm text-center">
+              <p className="font-medium mb-2">Demo Login:</p>
+              <p>🏢 Agency: agency@example.com</p>
+              <p>👤 Immigrant: user@example.com</p>
+              <p className="text-xs text-muted-foreground mt-1">Password: any</p>
+            </div>
 
             <div className="relative">
               <Separator className="my-4" />

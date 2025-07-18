@@ -116,9 +116,11 @@ const ImmigrantDashboard = () => {
                     Submit New Case
                   </Link>
                 </Button>
-                <Button variant="ghost" className="w-full justify-start">
-                  <MessageCircle className="h-4 w-4 mr-2" />
-                  Messages
+                <Button variant="ghost" className="w-full justify-start" asChild>
+                  <Link to="/messages">
+                    <MessageCircle className="h-4 w-4 mr-2" />
+                    Messages
+                  </Link>
                 </Button>
                 <Button variant="ghost" className="w-full justify-start" asChild>
                   <Link to="/profile">
