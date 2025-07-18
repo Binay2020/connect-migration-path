@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Menu, Globe, Phone, Mail } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const Header = () => {
   return (
@@ -50,8 +51,12 @@ const Header = () => {
           </div>
 
           <div className="flex items-center gap-4">
-            <Button variant="ghost">Sign In</Button>
-            <Button variant="hero">Get Started</Button>
+            <Button variant="ghost" asChild>
+              <Link to="/signin">Sign In</Link>
+            </Button>
+            <Button variant="hero" asChild>
+              <Link to="/signup">Get Started</Link>
+            </Button>
             <Button variant="ghost" size="icon" className="md:hidden">
               <Menu className="h-5 w-5" />
             </Button>
