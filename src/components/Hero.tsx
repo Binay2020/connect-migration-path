@@ -2,10 +2,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Users, FileText, MessageCircle, Shield, CheckCircle } from "lucide-react";
 import heroImage from "@/assets/hero-image.jpg";
-
 const Hero = () => {
-  return (
-    <section className="relative bg-gradient-hero text-primary-foreground overflow-hidden">
+  return <section className="relative bg-gradient-hero text-primary-foreground overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-r from-primary/90 to-primary-glow/80"></div>
       
       <div className="relative container mx-auto px-4 py-20 lg:py-32">
@@ -30,7 +28,7 @@ const Hero = () => {
               <Button variant="secondary" size="lg" className="bg-white text-primary hover:bg-white/90 shadow-elevated">
                 Start Your Case
               </Button>
-              <Button variant="outline" size="lg" className="border-white/30 text-white hover:bg-white/20">
+              <Button variant="outline" size="lg" className="border-white/30 hover:bg-white/20 text-slate-700">
                 Join as Agency
               </Button>
             </div>
@@ -61,11 +59,7 @@ const Hero = () => {
 
           <div className="relative animate-slide-up">
             <div className="relative rounded-2xl overflow-hidden shadow-elevated">
-              <img 
-                src={heroImage} 
-                alt="Immigration consultation" 
-                className="w-full h-auto object-cover"
-              />
+              <img src={heroImage} alt="Immigration consultation" className="w-full h-auto object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-primary/20 to-transparent"></div>
             </div>
             
@@ -87,8 +81,6 @@ const Hero = () => {
           </div>
         </div>
       </div>
-    </section>
-  );
+    </section>;
 };
-
 export default Hero;
