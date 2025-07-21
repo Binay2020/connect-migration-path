@@ -14,6 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
+      cases: {
+        Row: {
+          case_type: string
+          created_at: string
+          current_country: string | null
+          description: string | null
+          destination_country: string | null
+          id: string
+          is_public: boolean
+          priority: string
+          progress: number
+          status: string
+          title: string
+          updated_at: string
+          urgency: string
+          user_id: string
+        }
+        Insert: {
+          case_type: string
+          created_at?: string
+          current_country?: string | null
+          description?: string | null
+          destination_country?: string | null
+          id?: string
+          is_public?: boolean
+          priority?: string
+          progress?: number
+          status?: string
+          title: string
+          updated_at?: string
+          urgency: string
+          user_id: string
+        }
+        Update: {
+          case_type?: string
+          created_at?: string
+          current_country?: string | null
+          description?: string | null
+          destination_country?: string | null
+          id?: string
+          is_public?: boolean
+          priority?: string
+          progress?: number
+          status?: string
+          title?: string
+          updated_at?: string
+          urgency?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           address: string | null

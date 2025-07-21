@@ -5,6 +5,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
 import { 
   ArrowLeft, 
   FileText, 
@@ -18,73 +20,116 @@ import {
   Globe,
   Calendar,
   AlertCircle,
-  Plus
+  Plus,
+  Edit
 } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 const CaseDetails = () => {
   const { id } = useParams();
+  const { user } = useAuth();
   const [newMessage, setNewMessage] = useState("");
+  const [caseData, setCaseData] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editData, setEditData] = useState({
+    title: "",
+    description: "",
+    case_type: "",
+    urgency: "",
+    current_country: "",
+    destination_country: ""
+  });
 
-  // Mock data - in real app, this would be fetched based on the ID
-  const caseData = {
-    id: 1,
-    title: "Student Visa Application - University of Toronto",
-    client: "Maria Santos",
-    agent: "Sarah Wilson",
-    agencyName: "Global Immigration Services",
-    status: "in-progress",
-    priority: "high",
-    progress: 65,
-    createdDate: "2024-01-15",
-    deadline: "2024-02-15",
-    lastUpdate: "2 hours ago",
-    description: "Applying for a student visa to pursue Master's in Computer Science at University of Toronto. Need assistance with document preparation and application process.",
-    caseType: "Student Visa",
-    currentCountry: "Brazil",
-    destinationCountry: "Canada",
-    documents: [
-      { name: "Passport.pdf", size: "2.4 MB", uploaded: "2024-01-15" },
-      { name: "University_Acceptance.pdf", size: "1.2 MB", uploaded: "2024-01-16" },
-      { name: "Financial_Statement.pdf", size: "3.1 MB", uploaded: "2024-01-17" },
-      { name: "IELTS_Certificate.pdf", size: "1.8 MB", uploaded: "2024-01-18" }
-    ],
-    messages: [
-      {
-        id: 1,
-        sender: "agent",
-        name: "Sarah Wilson",
-        message: "Thank you for submitting your case. I've reviewed your initial documents and they look good. We'll need a few additional documents to complete your application.",
-        timestamp: "2024-01-20 10:30",
-        avatar: "SW"
-      },
-      {
-        id: 2,
-        sender: "client",
-        name: "Maria Santos", 
-        message: "Hi Sarah, thank you for the quick response. What additional documents do you need from me?",
-        timestamp: "2024-01-20 14:15",
-        avatar: "MS"
-      },
-      {
-        id: 3,
-        sender: "agent",
-        name: "Sarah Wilson",
-        message: "We need your birth certificate, police clearance certificate, and medical exam results. I'll send you the specific requirements for each.",
-        timestamp: "2024-01-20 15:45",
-        avatar: "SW"
-      }
-    ],
-    timeline: [
-      { event: "Case submitted", date: "2024-01-15", status: "completed" },
-      { event: "Initial review completed", date: "2024-01-16", status: "completed" },
-      { event: "Additional documents requested", date: "2024-01-20", status: "completed" },
-      { event: "Document verification", date: "2024-01-25", status: "pending" },
-      { event: "Application submission", date: "2024-02-01", status: "upcoming" },
-      { event: "Interview scheduling", date: "2024-02-10", status: "upcoming" }
-    ]
+  useEffect(() => {
+    if (id && user) {
+      fetchCaseData();
+    }
+  }, [id, user]);
+
+  const fetchCaseData = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('cases')
+        .select('*')
+        .eq('id', id)
+        .single();
+
+      if (error) throw error;
+      
+      setCaseData(data);
+      setEditData({
+        title: data.title || "",
+        description: data.description || "",
+        case_type: data.case_type || "",
+        urgency: data.urgency || "",
+        current_country: data.current_country || "",
+        destination_country: data.destination_country || ""
+      });
+    } catch (error) {
+      console.error('Error fetching case:', error);
+    } finally {
+      setLoading(false);
+    }
   };
+
+  const handleEdit = () => {
+    setIsEditing(true);
+  };
+
+  const handleSaveEdit = async () => {
+    try {
+      const { error } = await supabase
+        .from('cases')
+        .update(editData)
+        .eq('id', id);
+
+      if (error) throw error;
+      
+      setIsEditing(false);
+      fetchCaseData(); // Refresh data
+    } catch (error) {
+      console.error('Error updating case:', error);
+    }
+  };
+
+  const handleCancelEdit = () => {
+    setIsEditing(false);
+    setEditData({
+      title: caseData?.title || "",
+      description: caseData?.description || "",
+      case_type: caseData?.case_type || "",
+      urgency: caseData?.urgency || "",
+      current_country: caseData?.current_country || "",
+      destination_country: caseData?.destination_country || ""
+    });
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Loading case details...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!caseData) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-2xl font-bold mb-2">Case Not Found</h2>
+          <p className="text-muted-foreground mb-4">The case you're looking for doesn't exist or you don't have access to it.</p>
+          <Button asChild>
+            <Link to="/immigrant-dashboard">Return to Dashboard</Link>
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -140,44 +185,103 @@ const CaseDetails = () => {
                   <div>
                     <CardTitle className="text-2xl mb-2">{caseData.title}</CardTitle>
                     <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                      <span>Case #{caseData.id}</span>
-                      <span>Created {caseData.createdDate}</span>
-                      <span>Deadline {caseData.deadline}</span>
+                      <span>Case #{caseData.id.slice(0, 8)}</span>
+                      <span>Created {new Date(caseData.created_at).toLocaleDateString()}</span>
+                      <span>Updated {new Date(caseData.updated_at).toLocaleDateString()}</span>
                     </div>
                   </div>
-                  <Badge variant="outline" className={`${caseData.priority === 'high' ? 'text-destructive border-destructive' : ''}`}>
-                    {caseData.priority} priority
-                  </Badge>
+                  <div className="flex gap-2">
+                    <Badge variant="outline" className={`${caseData.urgency === 'high' ? 'text-destructive border-destructive' : ''}`}>
+                      {caseData.urgency} urgency
+                    </Badge>
+                    <Button variant="outline" size="sm" onClick={handleEdit}>
+                      <Edit className="h-4 w-4 mr-2" />
+                      Edit
+                    </Button>
+                  </div>
                 </div>
               </CardHeader>
               <CardContent className="space-y-6">
-                <div>
-                  <h4 className="font-semibold mb-2">Case Description</h4>
-                  <p className="text-muted-foreground">{caseData.description}</p>
-                </div>
+                {isEditing ? (
+                  <div className="space-y-4">
+                    <div>
+                      <label className="font-semibold mb-2 block">Case Title</label>
+                      <input
+                        value={editData.title}
+                        onChange={(e) => setEditData({...editData, title: e.target.value})}
+                        className="w-full p-2 border rounded"
+                      />
+                    </div>
+                    <div>
+                      <label className="font-semibold mb-2 block">Case Description</label>
+                      <textarea
+                        value={editData.description}
+                        onChange={(e) => setEditData({...editData, description: e.target.value})}
+                        className="w-full p-2 border rounded h-24"
+                      />
+                    </div>
+                    <div className="grid md:grid-cols-3 gap-4">
+                      <div>
+                        <label className="font-semibold mb-1 block">Case Type</label>
+                        <input
+                          value={editData.case_type}
+                          onChange={(e) => setEditData({...editData, case_type: e.target.value})}
+                          className="w-full p-2 border rounded"
+                        />
+                      </div>
+                      <div>
+                        <label className="font-semibold mb-1 block">From</label>
+                        <input
+                          value={editData.current_country}
+                          onChange={(e) => setEditData({...editData, current_country: e.target.value})}
+                          className="w-full p-2 border rounded"
+                        />
+                      </div>
+                      <div>
+                        <label className="font-semibold mb-1 block">To</label>
+                        <input
+                          value={editData.destination_country}
+                          onChange={(e) => setEditData({...editData, destination_country: e.target.value})}
+                          className="w-full p-2 border rounded"
+                        />
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button onClick={handleSaveEdit} variant="default">Save</Button>
+                      <Button onClick={handleCancelEdit} variant="outline">Cancel</Button>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <div>
+                      <h4 className="font-semibold mb-2">Case Description</h4>
+                      <p className="text-muted-foreground">{caseData.description || "No description provided"}</p>
+                    </div>
 
-                <div className="grid md:grid-cols-3 gap-4">
-                  <div>
-                    <h4 className="font-semibold mb-1">Case Type</h4>
-                    <p className="text-muted-foreground">{caseData.caseType}</p>
-                  </div>
-                  <div>
-                    <h4 className="font-semibold mb-1">From</h4>
-                    <p className="text-muted-foreground">{caseData.currentCountry}</p>
-                  </div>
-                  <div>
-                    <h4 className="font-semibold mb-1">To</h4>
-                    <p className="text-muted-foreground">{caseData.destinationCountry}</p>
-                  </div>
-                </div>
+                    <div className="grid md:grid-cols-3 gap-4">
+                      <div>
+                        <h4 className="font-semibold mb-1">Case Type</h4>
+                        <p className="text-muted-foreground">{caseData.case_type}</p>
+                      </div>
+                      <div>
+                        <h4 className="font-semibold mb-1">From</h4>
+                        <p className="text-muted-foreground">{caseData.current_country || "Not specified"}</p>
+                      </div>
+                      <div>
+                        <h4 className="font-semibold mb-1">To</h4>
+                        <p className="text-muted-foreground">{caseData.destination_country || "Not specified"}</p>
+                      </div>
+                    </div>
 
-                <div>
-                  <div className="flex justify-between items-center mb-2">
-                    <h4 className="font-semibold">Case Progress</h4>
-                    <span className="text-sm text-muted-foreground">{caseData.progress}%</span>
-                  </div>
-                  <Progress value={caseData.progress} className="h-3" />
-                </div>
+                    <div>
+                      <div className="flex justify-between items-center mb-2">
+                        <h4 className="font-semibold">Case Progress</h4>
+                        <span className="text-sm text-muted-foreground">{caseData.progress}%</span>
+                      </div>
+                      <Progress value={caseData.progress} className="h-3" />
+                    </div>
+                  </>
+                )}
               </CardContent>
             </Card>
 
@@ -188,21 +292,22 @@ const CaseDetails = () => {
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  {caseData.timeline.map((item, index) => (
-                    <div key={index} className="flex items-center gap-4">
-                      <div className={`w-3 h-3 rounded-full ${
-                        item.status === 'completed' ? 'bg-success' :
-                        item.status === 'pending' ? 'bg-warning' : 'bg-muted'
-                      }`}></div>
-                      <div className="flex-1">
-                        <p className="font-medium">{item.event}</p>
-                        <p className="text-sm text-muted-foreground">{item.date}</p>
-                      </div>
-                      <Badge variant={item.status === 'completed' ? 'default' : 'secondary'}>
-                        {item.status}
-                      </Badge>
+                  <div className="flex items-center gap-4">
+                    <div className="w-3 h-3 rounded-full bg-success"></div>
+                    <div className="flex-1">
+                      <p className="font-medium">Case submitted</p>
+                      <p className="text-sm text-muted-foreground">{new Date(caseData.created_at).toLocaleDateString()}</p>
                     </div>
-                  ))}
+                    <Badge variant="default">completed</Badge>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <div className="w-3 h-3 rounded-full bg-warning"></div>
+                    <div className="flex-1">
+                      <p className="font-medium">Awaiting agency review</p>
+                      <p className="text-sm text-muted-foreground">Pending</p>
+                    </div>
+                    <Badge variant="secondary">pending</Badge>
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -212,32 +317,18 @@ const CaseDetails = () => {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <FileText className="h-5 w-5" />
-                  Documents ({caseData.documents.length})
+                  Documents (0)
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="space-y-3">
-                  {caseData.documents.map((doc, index) => (
-                    <div key={index} className="flex items-center justify-between p-3 bg-muted rounded-lg">
-                      <div className="flex items-center gap-3">
-                        <FileText className="h-4 w-4 text-muted-foreground" />
-                        <div>
-                          <p className="font-medium">{doc.name}</p>
-                          <p className="text-sm text-muted-foreground">
-                            {doc.size} • Uploaded {doc.uploaded}
-                          </p>
-                        </div>
-                      </div>
-                      <Button variant="ghost" size="icon">
-                        <Download className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  ))}
+                <div className="text-center py-8">
+                  <FileText className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                  <p className="text-muted-foreground mb-4">No documents uploaded yet</p>
+                  <Button variant="outline">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Upload Documents
+                  </Button>
                 </div>
-                <Button variant="outline" className="w-full mt-4">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Upload Additional Documents
-                </Button>
               </CardContent>
             </Card>
           </div>
@@ -249,38 +340,18 @@ const CaseDetails = () => {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Building className="h-5 w-5" />
-                  Your Agent
+                  Available for Agencies
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="flex items-center gap-3">
-                  <Avatar>
-                    <AvatarImage src="/placeholder-avatar.jpg" />
-                    <AvatarFallback>SW</AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <p className="font-semibold">{caseData.agent}</p>
-                    <p className="text-sm text-muted-foreground">{caseData.agencyName}</p>
-                  </div>
+                <div className="text-center py-4">
+                  <p className="text-muted-foreground mb-4">
+                    {caseData.is_public ? "This case is visible to agencies" : "This case is private"}
+                  </p>
+                  <Badge variant={caseData.is_public ? "default" : "secondary"}>
+                    {caseData.is_public ? "Public" : "Private"}
+                  </Badge>
                 </div>
-                <div className="space-y-2 text-sm">
-                  <div className="flex justify-between">
-                    <span>License:</span>
-                    <span className="font-medium">#IA-12345</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Experience:</span>
-                    <span className="font-medium">8 years</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Success Rate:</span>
-                    <span className="font-medium text-success">95%</span>
-                  </div>
-                </div>
-                <Button variant="outline" className="w-full">
-                  <MessageCircle className="h-4 w-4 mr-2" />
-                  Message Agent
-                </Button>
               </CardContent>
             </Card>
 
@@ -295,21 +366,21 @@ const CaseDetails = () => {
                     <FileText className="h-4 w-4 text-muted-foreground" />
                     <span>Documents</span>
                   </div>
-                  <span className="font-semibold">{caseData.documents.length}</span>
+                  <span className="font-semibold">0</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <MessageCircle className="h-4 w-4 text-muted-foreground" />
                     <span>Messages</span>
                   </div>
-                  <span className="font-semibold">{caseData.messages.length}</span>
+                  <span className="font-semibold">0</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Clock className="h-4 w-4 text-muted-foreground" />
                     <span>Last Update</span>
                   </div>
-                  <span className="font-semibold">{caseData.lastUpdate}</span>
+                  <span className="font-semibold">{new Date(caseData.updated_at).toLocaleDateString()}</span>
                 </div>
               </CardContent>
             </Card>
@@ -323,32 +394,10 @@ const CaseDetails = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="space-y-4 max-h-64 overflow-y-auto">
-                  {caseData.messages.map((message) => (
-                    <div key={message.id} className="space-y-2">
-                      <div className="flex items-center gap-2">
-                        <Avatar className="w-6 h-6">
-                          <AvatarFallback className="text-xs">{message.avatar}</AvatarFallback>
-                        </Avatar>
-                        <span className="text-sm font-medium">{message.name}</span>
-                        <span className="text-xs text-muted-foreground">{message.timestamp}</span>
-                      </div>
-                      <p className="text-sm text-muted-foreground pl-8">{message.message}</p>
-                    </div>
-                  ))}
-                </div>
-                <Separator />
-                <div className="space-y-2">
-                  <Textarea
-                    placeholder="Type your message..."
-                    value={newMessage}
-                    onChange={(e) => setNewMessage(e.target.value)}
-                    className="min-h-20"
-                  />
-                  <Button onClick={handleSendMessage} className="w-full" variant="hero">
-                    <Send className="h-4 w-4 mr-2" />
-                    Send Message
-                  </Button>
+                <div className="text-center py-8">
+                  <MessageCircle className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                  <p className="text-muted-foreground mb-4">No messages yet</p>
+                  <p className="text-sm text-muted-foreground">Messages will appear here when agencies respond to your case</p>
                 </div>
               </CardContent>
             </Card>

@@ -5,6 +5,9 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
+import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
 import { 
   Upload, 
   FileText, 
@@ -14,12 +17,13 @@ import {
   AlertCircle,
   CheckCircle
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { useToast } from "@/hooks/use-toast";
 
 const SubmitCase = () => {
   const { toast } = useToast();
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const [caseType, setCaseType] = useState("");
   const [urgency, setUrgency] = useState("");
   const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
@@ -36,12 +40,57 @@ const SubmitCase = () => {
     setUploadedFiles(prev => prev.filter((_, i) => i !== index));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    toast({
-      title: "Case Submitted Successfully!",
-      description: "Your case has been submitted and will be reviewed by qualified agencies.",
-    });
+    
+    if (!user) {
+      toast({
+        title: "Authentication Required",
+        description: "Please sign in to submit a case.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const formData = new FormData(e.target as HTMLFormElement);
+    const title = formData.get('title') as string;
+    const description = formData.get('description') as string;
+    const currentCountry = formData.get('currentCountry') as string;
+    const destinationCountry = formData.get('destinationCountry') as string;
+
+    try {
+      const { data, error } = await supabase
+        .from('cases')
+        .insert({
+          user_id: user.id,
+          title: title || `${caseType} Application`,
+          case_type: caseType,
+          urgency,
+          description,
+          current_country: currentCountry,
+          destination_country: destinationCountry,
+          is_public: isPublic,
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      toast({
+        title: "Case Submitted Successfully!",
+        description: "Your case has been submitted and will be reviewed by qualified agencies.",
+      });
+
+      // Navigate to the newly created case
+      navigate(`/case/${data.id}`);
+    } catch (error) {
+      console.error('Error submitting case:', error);
+      toast({
+        title: "Submission Failed",
+        description: "There was an error submitting your case. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   return (
@@ -123,19 +172,20 @@ const SubmitCase = () => {
                 <div className="grid md:grid-cols-2 gap-6">
                   <div className="space-y-2">
                     <Label htmlFor="currentCountry">Current Country *</Label>
-                    <Input id="currentCountry" placeholder="Where are you currently located?" />
+                    <Input id="currentCountry" name="currentCountry" placeholder="Where are you currently located?" />
                   </div>
 
                   <div className="space-y-2">
                     <Label htmlFor="destinationCountry">Destination Country *</Label>
-                    <Input id="destinationCountry" placeholder="Where do you want to go?" />
+                    <Input id="destinationCountry" name="destinationCountry" placeholder="Where do you want to go?" />
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="caseTitle">Case Title *</Label>
+                  <Label htmlFor="title">Case Title *</Label>
                   <Input 
-                    id="caseTitle" 
+                    id="title"
+                    name="title"
                     placeholder="Brief title for your case (e.g., 'Student Visa for Master's Program')" 
                   />
                 </div>
@@ -152,6 +202,7 @@ const SubmitCase = () => {
                   <Label htmlFor="description">Detailed Description *</Label>
                   <Textarea 
                     id="description"
+                    name="description"
                     placeholder="Please provide a detailed description of your situation, including timeline, specific requirements, and any challenges you're facing..."
                     className="min-h-32"
                   />
