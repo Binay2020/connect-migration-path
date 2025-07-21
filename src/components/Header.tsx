@@ -52,10 +52,10 @@ const Header = () => {
 
           <div className="flex items-center gap-4">
             <Button variant="ghost" asChild>
-              <Link to="/signin">Sign In</Link>
+              <Link to="/auth/individual">Sign In</Link>
             </Button>
             <Button variant="hero" asChild>
-              <Link to="/signup">Get Started</Link>
+              <Link to="/auth/individual">Get Started</Link>
             </Button>
             <Button variant="ghost" size="icon" className="md:hidden">
               <Menu className="h-5 w-5" />
