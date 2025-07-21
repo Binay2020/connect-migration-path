@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -12,9 +12,20 @@ import { useToast } from "@/hooks/use-toast";
 
 const IndividualAuth = () => {
   const navigate = useNavigate();
-  const { signIn, signUp } = useAuth();
+  const { signIn, signUp, user, profile, loading } = useAuth();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+
+  // Redirect if already logged in
+  useEffect(() => {
+    if (!loading && user && profile) {
+      if (profile.user_type === 'agency') {
+        navigate('/agency-dashboard');
+      } else {
+        navigate('/immigrant-dashboard');
+      }
+    }
+  }, [user, profile, loading, navigate]);
 
   const [signInData, setSignInData] = useState({
     email: '',
