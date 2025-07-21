@@ -16,20 +16,7 @@ const AgencyAuth = () => {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
 
-  // Redirect if already logged in - but only after a short delay to allow for sign out
-  useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      if (!loading && user && profile) {
-        if (profile.user_type === 'agency') {
-          navigate('/agency-dashboard');
-        } else {
-          navigate('/immigrant-dashboard');
-        }
-      }
-    }, 1000); // Wait 1 second to allow sign out to complete
-
-    return () => clearTimeout(timeoutId);
-  }, [user, profile, loading, navigate]);
+  // Don't auto-redirect - let users access auth page even if logged in
 
   const [signInData, setSignInData] = useState({
     email: '',
