@@ -1,8 +1,11 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Users, FileText, MessageCircle, Shield, CheckCircle } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import heroImage from "@/assets/hero-image.jpg";
 const Hero = () => {
+  const navigate = useNavigate();
+
   return <section className="relative bg-gradient-hero text-primary-foreground overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-r from-primary/90 to-primary-glow/80"></div>
       
@@ -25,10 +28,20 @@ const Hero = () => {
             </div>
 
             <div className="flex flex-col sm:flex-row gap-4">
-              <Button variant="secondary" size="lg" className="shadow-elevated bg-zinc-50 text-cyan-600">
+              <Button 
+                variant="secondary" 
+                size="lg" 
+                className="shadow-elevated bg-zinc-50 text-cyan-600"
+                onClick={() => navigate('/submit-case')}
+              >
                 Start Your Case
               </Button>
-              <Button variant="outline" size="lg" className="border-white/30 hover:bg-white/20 text-slate-700">
+              <Button 
+                variant="outline" 
+                size="lg" 
+                className="border-white/30 hover:bg-white/20 text-slate-700"
+                onClick={() => navigate('/signup')}
+              >
                 Join as Agency
               </Button>
             </div>
