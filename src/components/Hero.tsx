@@ -25,7 +25,7 @@ const Hero = () => {
             </div>
 
             <div className="flex flex-col sm:flex-row gap-4">
-              <Button variant="secondary" size="lg" className="bg-white text-primary hover:bg-white/90 shadow-elevated">
+              <Button variant="secondary" size="lg" className="shadow-elevated bg-zinc-50 text-cyan-600">
                 Start Your Case
               </Button>
               <Button variant="outline" size="lg" className="border-white/30 hover:bg-white/20 text-slate-700">
