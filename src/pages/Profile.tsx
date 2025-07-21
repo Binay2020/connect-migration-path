@@ -84,7 +84,10 @@ const Profile = () => {
                 <div className="relative">
                   <Avatar className="w-24 h-24">
                     <AvatarImage src="/placeholder-avatar.jpg" />
-                    <AvatarFallback className="text-2xl">JD</AvatarFallback>
+                    <AvatarFallback className="text-2xl">
+                      {profile?.display_name ? profile.display_name.split(' ').map(n => n[0]).join('').toUpperCase() : 
+                       profile?.organization_name ? profile.organization_name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) : 'U'}
+                    </AvatarFallback>
                   </Avatar>
                   {isEditing && (
                     <Button 
@@ -97,8 +100,12 @@ const Profile = () => {
                   )}
                 </div>
                 <div className="text-center">
-                  <h3 className="font-semibold text-lg">John Doe</h3>
-                  <p className="text-muted-foreground">Student</p>
+                  <h3 className="font-semibold text-lg">
+                    {profile?.display_name || profile?.organization_name || 'User'}
+                  </h3>
+                  <p className="text-muted-foreground">
+                    {profile?.user_type === 'agency' ? 'Immigration Agency' : 'Individual'}
+                  </p>
                 </div>
               </div>
             </CardContent>
@@ -116,18 +123,22 @@ const Profile = () => {
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="firstName">First Name</Label>
+                    <Label htmlFor="firstName">
+                      {profile?.user_type === 'agency' ? 'Contact Person' : 'First Name'}
+                    </Label>
                     <Input 
                       id="firstName" 
-                      defaultValue="John" 
+                      defaultValue={profile?.display_name?.split(' ')[0] || ''} 
                       disabled={!isEditing}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="lastName">Last Name</Label>
+                    <Label htmlFor="lastName">
+                      {profile?.user_type === 'agency' ? 'Organization' : 'Last Name'}
+                    </Label>
                     <Input 
                       id="lastName" 
-                      defaultValue="Doe" 
+                      defaultValue={profile?.user_type === 'agency' ? profile?.organization_name || '' : profile?.display_name?.split(' ').slice(1).join(' ') || ''} 
                       disabled={!isEditing}
                     />
                   </div>
@@ -140,8 +151,8 @@ const Profile = () => {
                     <Input 
                       id="email" 
                       type="email"
-                      defaultValue="john.doe@email.com" 
-                      disabled={!isEditing}
+                      defaultValue={profile?.user_id ? "Loading..." : ""} 
+                      disabled={true}
                       className="pl-10"
                     />
                   </div>
@@ -153,7 +164,7 @@ const Profile = () => {
                     <Phone className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                     <Input 
                       id="phone" 
-                      defaultValue="+1 (555) 123-4567" 
+                      defaultValue={profile?.phone || ''} 
                       disabled={!isEditing}
                       className="pl-10"
                     />
@@ -200,7 +211,7 @@ const Profile = () => {
                   <Label htmlFor="address">Street Address</Label>
                   <Input 
                     id="address" 
-                    defaultValue="123 Main Street"
+                    defaultValue={profile?.address || ''}
                     disabled={!isEditing}
                   />
                 </div>
