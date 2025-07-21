@@ -29,14 +29,6 @@ const Hero = () => {
 
             <div className="flex flex-col sm:flex-row gap-4">
               <Button 
-                variant="secondary" 
-                size="lg" 
-                className="shadow-elevated bg-zinc-50 text-cyan-600"
-                onClick={() => navigate('/submit-case')}
-              >
-                Start Your Case
-              </Button>
-              <Button 
                 variant="outline" 
                 size="lg" 
                 className="border-white/30 hover:bg-white/20 text-slate-700"
