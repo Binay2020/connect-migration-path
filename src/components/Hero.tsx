@@ -32,7 +32,7 @@ const Hero = () => {
                 variant="outline" 
                 size="lg" 
                 className="border-white/30 hover:bg-white/20 text-slate-700"
-                onClick={() => navigate('/signup')}
+                onClick={() => navigate('/auth/agency')}
               >
                 Join as an Agency/User
               </Button>
