@@ -46,7 +46,7 @@ const IndividualAuth = () => {
           title: "Welcome back!",
           description: "Successfully signed in.",
         });
-        navigate('/immigrant-dashboard');
+        // Let the auth context handle navigation based on user type
       }
     } catch (error) {
       toast({

@@ -47,7 +47,7 @@ const AgencyAuth = () => {
           title: "Welcome back!",
           description: "Successfully signed in to agency portal.",
         });
-        navigate('/agency-dashboard');
+        // Let the auth context handle navigation based on user type
       }
     } catch (error) {
       toast({

@@ -49,7 +49,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (session?.user) {
           // Defer profile fetching to avoid potential auth callback deadlocks
           setTimeout(() => {
-            fetchUserProfile(session.user.id);
+            fetchUserProfileAndRedirect(session.user.id, event);
           }, 0);
         } else {
           setProfile(null);
@@ -90,6 +90,34 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       setProfile(data);
+    } catch (error) {
+      console.error('Error fetching profile:', error);
+    }
+  };
+
+  const fetchUserProfileAndRedirect = async (userId: string, event: string) => {
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('user_id', userId)
+        .maybeSingle();
+
+      if (error) {
+        console.error('Error fetching profile:', error);
+        return;
+      }
+
+      setProfile(data);
+
+      // Only redirect on sign in events, not on initial load
+      if (event === 'SIGNED_IN' && data) {
+        if (data.user_type === 'agency') {
+          window.location.href = '/agency-dashboard';
+        } else if (data.user_type === 'individual') {
+          window.location.href = '/immigrant-dashboard';
+        }
+      }
     } catch (error) {
       console.error('Error fetching profile:', error);
     }
