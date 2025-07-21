@@ -34,7 +34,7 @@ const Hero = () => {
                 className="border-white/30 hover:bg-white/20 text-slate-700"
                 onClick={() => navigate('/signup')}
               >
-                Join as Agency
+                Join as an Agency/User
               </Button>
             </div>
 
