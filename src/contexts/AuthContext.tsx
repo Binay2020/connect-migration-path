@@ -109,15 +109,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       setProfile(data);
-
-      // Only redirect on sign in events, not on initial load
-      if (event === 'SIGNED_IN' && data) {
-        if (data.user_type === 'agency') {
-          window.location.href = '/agency-dashboard';
-        } else if (data.user_type === 'individual') {
-          window.location.href = '/immigrant-dashboard';
-        }
-      }
+      // Removed automatic redirect - let individual pages handle navigation
     } catch (error) {
       console.error('Error fetching profile:', error);
     }
