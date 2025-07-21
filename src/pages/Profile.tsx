@@ -19,9 +19,14 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useState } from "react";
+import { useAuth } from "@/contexts/AuthContext";
 
 const Profile = () => {
   const [isEditing, setIsEditing] = useState(false);
+  const { profile } = useAuth();
+
+  // Determine the correct dashboard URL based on user type
+  const dashboardUrl = profile?.user_type === 'agency' ? '/agency-dashboard' : '/immigrant-dashboard';
 
   return (
     <div className="min-h-screen bg-background">
@@ -30,7 +35,7 @@ const Profile = () => {
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center gap-4">
             <Button variant="ghost" size="icon" asChild>
-              <Link to="/immigrant-dashboard">
+              <Link to={dashboardUrl}>
                 <ArrowLeft className="h-5 w-5" />
               </Link>
             </Button>
